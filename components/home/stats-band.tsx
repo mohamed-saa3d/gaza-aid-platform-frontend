@@ -117,7 +117,7 @@ export function StatsBand() {
         {loading ? (
           <div className="flex items-center gap-2 py-4">
             <Loader2 className="size-5 animate-spin" />
-            <span className="text-sm text-primary-foreground/75">{t.common.loading}</span>
+            <span className="text-sm text-primary-foreground/90">{t.common.loading}</span>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 lg:gap-10">
@@ -130,7 +130,7 @@ export function StatsBand() {
                     <Icon className="size-5" />
                   </span>
                   <span className="font-heading text-2xl font-extrabold">{stat.value}</span>
-                  <span className="text-xs text-primary-foreground/75 md:text-sm">{stat.label}</span>
+                  <span className="text-xs text-primary-foreground/90 md:text-sm">{stat.label}</span>
                 </div>
               )
             })}

@@ -44,7 +44,7 @@ export function MonthlyDonationCard() {
             >
               <Pencil className="size-3.5 text-muted-foreground" />
             </Button>
-            <div className="flex flex-1 items-center justify-center gap-1">
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-1 [overflow-wrap:anywhere]">
               <span className="font-heading text-lg font-bold text-foreground">
                 {formatCurrency(amount, locale)}
               </span>
@@ -73,7 +73,7 @@ export function MonthlyDonationCard() {
           <span className="text-xs text-muted-foreground">{t.profilePage.monthlyAmountBody}</span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-secondary/30 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-secondary/30 p-3">
           <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarClock className="size-4" aria-hidden="true" />
             {t.profilePage.monthlyNextCharge}

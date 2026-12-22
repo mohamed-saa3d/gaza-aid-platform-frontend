@@ -62,7 +62,7 @@ export function LivestreamsSection() {
 
   return (
     <Card className="xl:col-span-2">
-      <CardHeader className="flex-row items-center justify-between">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2">
           <Radio className="text-primary" />
           إدارة البث المباشر

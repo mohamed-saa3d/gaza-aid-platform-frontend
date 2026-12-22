@@ -109,7 +109,7 @@ export function ProjectsSection() {
 
   return (
     <Card className="flex flex-col justify-between">
-      <CardHeader className="flex-row items-center justify-between">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2">
           <FolderKanban className="text-primary" />
           إدارة المشاريع ({meta.total || 0})

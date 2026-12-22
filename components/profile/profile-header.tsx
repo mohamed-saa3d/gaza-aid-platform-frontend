@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { LogOut, Pencil, Settings, Star } from "lucide-react"
+import { LogOut, Pencil, Settings } from "lucide-react"
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,7 @@ import { getErrorMessage, http } from "@/lib/http"
 import { useLocale } from "@/components/locale-provider"
 import { toast } from "sonner"
 
-export function ProfileHeader() {
+export function ProfileHeader({ onSettings }: { onSettings: () => void }) {
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const { user, logout, updateUser } = useAuth()
@@ -53,8 +53,8 @@ export function ProfileHeader() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-start">
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
+    <div className="flex flex-col items-center gap-4 text-center md:flex-row md:justify-between md:text-start">
+      <div className="flex min-w-0 max-w-full flex-col items-center gap-4 md:flex-row">
         <div className="relative">
           <button
             type="button"
@@ -78,30 +78,25 @@ export function ProfileHeader() {
             onChange={handleAvatarChange}
           />
         </div>
-        <div>
-          <h1 className="font-heading text-2xl font-bold">{displayName}</h1>
-          <div className="mt-1 flex items-center justify-center gap-2 sm:justify-start">
+        <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
+          <h1 dir="auto" className="font-heading text-xl font-bold sm:text-2xl">{displayName}</h1>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2 md:justify-start">
             <Badge variant="secondary" className="rounded-full">
               {displayRole}
             </Badge>
-            {user?.email ? (
-              <span className="text-sm text-muted-foreground">{user.email}</span>
-            ) : (
-                <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Star className="size-3.5 fill-primary text-primary" aria-hidden="true" />
-                  4.9 (2,500)
-                </span>
+            {user?.email && (
+              <bdi dir="ltr" className="min-w-0 text-sm text-muted-foreground">{user.email}</bdi>
             )}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button variant="outline" className="gap-2 rounded-full">
+      <div className="flex max-w-full shrink-0 flex-wrap justify-center gap-2">
+        <Button variant="outline" onClick={onSettings} className="min-h-11 gap-2 rounded-full">
           <Settings className="size-4" aria-hidden="true" />
           {t.profilePage.settingsButton}
         </Button>
-        <Button variant="outline" onClick={handleLogout} className="gap-2 rounded-full text-destructive hover:text-destructive">
+        <Button variant="outline" onClick={handleLogout} className="min-h-11 gap-2 rounded-full text-destructive hover:text-destructive">
           <LogOut className="size-4" aria-hidden="true" />
           {t.profilePage.logoutButton}
         </Button>

@@ -16,7 +16,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetTrigger, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/context/auth-context'
 import { Loader2 } from 'lucide-react'
@@ -84,6 +84,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link
             key={href}
             href={href}
+            aria-current={active ? 'page' : undefined}
+            onClick={() => setSheetOpen(false)}
             className={cn(
               'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
               active
@@ -100,24 +102,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <div className='min-h-screen bg-muted/50 text-foreground'>
+    <div dir='rtl' className='min-h-screen bg-muted/50 text-foreground'>
       {/* Mobile Sheet navigation */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetTrigger asChild>
           <button
-            className='fixed top-4 end-4 z-30 flex size-10 items-center justify-center rounded-full bg-card lg:hidden'
+            className='fixed top-5 end-4 z-30 flex size-10 items-center justify-center rounded-full bg-card lg:hidden'
             aria-label='فتح قائمة الإدارة'
           >
             <Menu className='size-6' />
           </button>
         </SheetTrigger>
-        <SheetContent side='right' className='w-72 bg-card p-4'>
+        <SheetContent side='right' className='w-72 bg-card p-4' dir='rtl'>
+          <SheetTitle className='sr-only'>قائمة الإدارة</SheetTitle>
           <nav className='flex flex-col gap-1'>{NavList}</nav>
         </SheetContent>
       </Sheet>
 
       {/* Desktop sidebar – RTL aware */}
-      <aside className='fixed inset-y-0 start-0 z-20 hidden w-72 border-r bg-card lg:flex lg:flex-col'>
+      <aside className='fixed inset-y-0 start-0 z-20 hidden w-72 border-e bg-card lg:flex lg:flex-col'>
         <div className='flex items-center gap-3 border-b px-6 py-6'>
           <div className='flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
             <Megaphone />
@@ -150,7 +153,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Main content */}
       <div className='lg:ms-72'>
-        <header className='sticky top-0 z-10 flex h-20 items-center justify-between border-b bg-card/95 px-5 backdrop-blur md:px-10'>
+        <header className='sticky top-0 z-10 flex h-20 items-center justify-between border-b bg-card/95 ps-5 pe-18 backdrop-blur lg:px-10'>
           <div className='flex items-center gap-3'>
             <Avatar className='size-10'>
               <AvatarFallback className='bg-primary/10 text-primary font-bold'>
@@ -164,7 +167,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className='flex items-center gap-3'>
             <span className='font-heading text-lg font-bold sm:text-xl'>لوحة الإدارة</span>
-            <Link href='/admin/notifications' className='relative'>
+            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='relative'>
               <Bell className='size-5 text-primary' />
               <Badge className='absolute -end-2 -top-2 size-4 justify-center rounded-full p-0 text-[10px]'>4</Badge>
             </Link>

@@ -151,6 +151,7 @@ export function AmountStep({ state, onChange, onNext }: AmountStepProps) {
             type="number"
             inputMode="numeric"
             min={1}
+            aria-label={t.donate.customAmount}
             placeholder={t.donate.customAmount}
             value={isCustom ? state.amount || "" : ""}
             onChange={(e) => onChange({ amount: Number(e.target.value) || 0 })}
@@ -164,15 +165,15 @@ export function AmountStep({ state, onChange, onNext }: AmountStepProps) {
 
       <Card className="flex items-center justify-between border-border/60 bg-secondary/40 p-4">
         <span className="text-sm font-medium text-muted-foreground">{t.donate.totalLabel}</span>
-        <span className="font-heading text-2xl font-bold text-primary">
+        <span className="font-heading text-2xl font-bold text-primary [overflow-wrap:anywhere]">
           {formatCurrency(state.amount || 0, locale)}
         </span>
       </Card>
 
       <Button
         size="lg"
-        className="w-full rounded-full"
-        disabled={!state.amount}
+        className="min-h-11 w-full rounded-full"
+        disabled={loadingCategories || !categories.some((c) => c.id === state.reasonId) || !Number.isSafeInteger(state.amount) || state.amount <= 0}
         onClick={onNext}
       >
         {t.donate.continueToPayment}

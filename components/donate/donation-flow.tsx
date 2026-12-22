@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
+import { useLocale } from "@/components/locale-provider"
 import { Card, CardContent } from "@/components/ui/card"
 import { DonationStepper } from "@/components/donate/donation-stepper"
 import { AmountStep } from "@/components/donate/amount-step"
@@ -22,6 +24,7 @@ export interface DonationState {
 export type QuickDonationState = DonationState
 
 export function DonationFlow() {
+  const { t } = useLocale()
   const [step, setStep] = useState(1)
   const [state, setState] = useState<DonationState>({
     // Empty until the real categories load; `AmountStep` fills it with the first
@@ -39,11 +42,21 @@ export function DonationFlow() {
 
   return (
     <div className="flex flex-col gap-8">
-      {step < 3 && <DonationStepper current={step} />}
+      {step < 3 && (
+        <>
+          <aside className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+            {t.donate.unavailableTitle}{" "}
+            <Link href="/donate-no-bank" className="font-bold text-primary underline underline-offset-4">
+              {t.donate.directLink}
+            </Link>
+          </aside>
+          <DonationStepper current={step} />
+        </>
+      )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card className="border-border/60">
-          <CardContent className="p-6 sm:p-8">
+          <CardContent className="p-4 sm:p-8">
             {step === 1 && (
               <AmountStep state={state} onChange={updateState} onNext={() => setStep(2)} />
             )}

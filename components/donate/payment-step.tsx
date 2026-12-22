@@ -57,6 +57,7 @@ export function PaymentStep({ state, onChange, onBack, onSubmit }: PaymentStepPr
           <div className="flex flex-col gap-2">
             <Label htmlFor="donor-name">{t.donate.fullName}</Label>
             <Input
+              disabled
               id="donor-name"
               placeholder={t.donate.fullNamePlaceholder}
               value={state.donorName}
@@ -66,6 +67,7 @@ export function PaymentStep({ state, onChange, onBack, onSubmit }: PaymentStepPr
           <div className="flex flex-col gap-2">
             <Label htmlFor="donor-email">{t.donate.emailLabel}</Label>
             <Input
+              disabled
               id="donor-email"
               type="email"
               placeholder="name@example.com"
@@ -79,6 +81,7 @@ export function PaymentStep({ state, onChange, onBack, onSubmit }: PaymentStepPr
       <section>
         <h2 className="mb-4 font-heading text-lg font-bold">{t.donate.paymentMethodTitle}</h2>
         <RadioGroup
+          disabled
           value={state.method}
           onValueChange={(v) => onChange({ method: v })}
           className="flex flex-col gap-3"
@@ -91,7 +94,7 @@ export function PaymentStep({ state, onChange, onBack, onSubmit }: PaymentStepPr
                 key={pm.id}
                 htmlFor={`method-${pm.id}`}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm font-medium transition-colors",
+                  "flex cursor-not-allowed items-center gap-3 rounded-xl border p-4 text-sm font-medium transition-colors",
                   active ? "border-primary bg-primary/5" : "border-border",
                 )}
               >
@@ -108,22 +111,18 @@ export function PaymentStep({ state, onChange, onBack, onSubmit }: PaymentStepPr
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2 sm:col-span-2">
             <Label htmlFor="card-number">{t.donate.cardNumber}</Label>
-            <Input id="card-number" placeholder="•••• •••• •••• ••••" inputMode="numeric" />
+            <Input disabled id="card-number" placeholder="•••• •••• •••• ••••" inputMode="numeric" />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="card-expiry">{t.donate.cardExpiry}</Label>
-            <Input id="card-expiry" placeholder="MM/YY" />
+            <Input disabled id="card-expiry" placeholder="MM/YY" />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="card-cvc">CVC</Label>
-            <Input id="card-cvc" placeholder="•••" inputMode="numeric" />
+            <Input disabled id="card-cvc" placeholder="•••" inputMode="numeric" />
           </div>
         </section>
       )}
-
-      <div className="w-full min-w-0 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-xs font-medium text-amber-800 dark:text-amber-300 break-words">
-        {t.donate.unavailableTitle}
-      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button variant="outline" size="lg" className="rounded-full" onClick={onBack}>
@@ -135,7 +134,7 @@ export function PaymentStep({ state, onChange, onBack, onSubmit }: PaymentStepPr
           className="flex-1 min-w-0 h-auto md:h-auto py-2.5 sm:py-3 md:py-3.5 lg:py-4 xl:py-5 rounded-full whitespace-normal break-words text-center leading-snug"
           disabled
         >
-          {t.donate.unavailableTitle}
+          {t.quickDonate.secureNote}
         </Button>
       </div>
     </div>
