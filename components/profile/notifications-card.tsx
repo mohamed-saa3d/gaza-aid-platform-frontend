@@ -53,7 +53,7 @@ export function NotificationsCard() {
             <div
               className={
                 n.highlighted
-                  ? "flex flex-col gap-1 rounded-lg bg-primary/10 p-3"
+                  ? "flex flex-col gap-1.5 rounded-xl border-s-4 border-primary bg-primary/5 p-4"
                   : "flex flex-col gap-1"
               }
             >
@@ -61,7 +61,7 @@ export function NotificationsCard() {
                 {n.title ? <span className="font-semibold">{n.title} </span> : null}
                 {n.text}
               </p>
-              {n.extra ? <p className="text-xs text-muted-foreground">{n.extra}</p> : null}
+              {n.extra ? <p className="text-sm leading-relaxed text-muted-foreground">{n.extra}</p> : null}
               <span className="text-xs text-muted-foreground">{n.time}</span>
             </div>
             {i < notifications.length - 1 ? <Separator className="mt-4" /> : null}
