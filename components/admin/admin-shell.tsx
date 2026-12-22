@@ -29,6 +29,20 @@ const allNavItems = [
   { href: '/admin/website-profile', label: 'ملف الموقع', icon: Globe },
 ]
 
+function AdminBrand() {
+  return (
+    <div className='flex min-h-24 shrink-0 items-center gap-2 bg-primary ps-4 pe-14 py-4 text-primary-foreground lg:gap-3 lg:px-6 lg:py-5'>
+      <span className='grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#e7b54d] lg:size-11'>
+        <HeartHandshake aria-hidden className='size-6' />
+      </span>
+      <div>
+        <p className='font-heading text-sm font-bold lg:text-base'>مؤسسة قدس للإغاثة</p>
+        <p className='mt-1 text-xs text-white/90'>لوحة الإدارة</p>
+      </div>
+    </div>
+  )
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -56,8 +70,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>
   }
 
-  const visibleNavItems = allNavItems
-
   const handleLogout = async () => {
     await logout('admin')
     router.push('/admin/login')
@@ -75,10 +87,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return null
   }
 
+  const currentSection = allNavItems.find(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+  )
+
   const NavList = (
     <>
-      {visibleNavItems.map(({ href, label, icon: Icon }) => {
-        const active = href === '/admin' ? pathname === href : pathname.startsWith(href)
+      {allNavItems.map(({ href, label, icon: Icon }) => {
+        const active = currentSection?.href === href
         return (
           <Link
             key={href}
@@ -107,13 +123,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         href={`https://wa.me/201092731005?text=${encodeURIComponent("السلام عليكم عندي استفسار بخصوص لوحات التحكم او غيره الخاصه بمشروع غزه")}`}
         target="_blank"
         rel="noopener noreferrer"
-        className='flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted'
+        className='flex min-h-12 items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted focus-visible:outline-primary'
       >
         <CircleHelp className='size-5' /> مركز المساعدة
       </a>
       <button
+        type='button'
         onClick={handleLogout}
-        className='flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-destructive hover:bg-destructive/5 text-right'
+        className='flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-destructive hover:bg-destructive/5 text-right'
       >
         <LogOut className='size-5' /> تسجيل الخروج
       </button>
@@ -132,24 +149,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Menu className='size-6' />
           </button>
         </SheetTrigger>
-        <SheetContent side='right' className='max-w-72 overflow-y-auto bg-card p-0' dir='rtl'>
-          <SheetTitle className='border-b p-5 pe-14 font-heading text-primary'>قائمة الإدارة</SheetTitle>
-          <nav className='flex flex-col gap-2 px-3'>{NavList}</nav>
+        <SheetContent side='right' className='w-full max-w-72 gap-0 overflow-y-auto bg-card p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-72 [&>button]:size-11 [&>button]:text-white [&>button:hover]:bg-white/15' dir='rtl'>
+          <SheetTitle className='sr-only'>قائمة الإدارة</SheetTitle>
+          <AdminBrand />
+          <nav aria-label='القائمة الرئيسية' className='flex flex-1 flex-col gap-2 p-4'>{NavList}</nav>
           {footer}
         </SheetContent>
       </Sheet>
 
       {/* Desktop sidebar – RTL aware */}
       <aside className='fixed inset-y-0 start-0 z-20 hidden w-72 overflow-y-auto border-e bg-card lg:flex lg:flex-col'>
-        <div className='flex min-h-24 items-center gap-3 bg-primary px-6 py-5 text-primary-foreground'>
-          <span className='grid size-11 place-items-center rounded-xl bg-white/10 text-[#e7b54d]'>
-            <HeartHandshake aria-hidden className='size-6' />
-          </span>
-          <div>
-            <p className='font-heading text-base font-bold'>مؤسسة قدس للإغاثة</p>
-            <p className='mt-1 text-xs text-white/90'>لوحة الإدارة</p>
-          </div>
-        </div>
+        <AdminBrand />
         <nav aria-label='القائمة الرئيسية' className='flex flex-1 flex-col gap-2 p-4'>
           {NavList}
         </nav>
@@ -170,11 +180,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <p className='text-xs text-muted-foreground'>مسؤول النظام</p>
             </div>
           </div>
-          <div className='flex items-center gap-3 text-primary'>
-            <span className='font-heading text-sm font-bold sm:text-base'>
-              {visibleNavItems.find(({ href }) => pathname === href)?.label ?? 'لوحة الإدارة'}
+          <div className='flex min-w-0 items-center gap-2 text-primary sm:gap-3'>
+            <span className='text-balance font-heading text-sm font-bold leading-snug sm:text-base'>
+              {currentSection?.label ?? 'لوحة الإدارة'}
             </span>
-            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-muted'>
+            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'>
               <Bell className='size-5 text-primary' />
             </Link>
           </div>
