@@ -14,4 +14,9 @@ const nextConfig = {
   },
 }
 
+// Use the existing same-origin rewrite instead of the visitor's localhost on previews.
+if (process.env.VERCEL_ENV === 'preview' && !process.env.NEXT_PUBLIC_API_URL) {
+  nextConfig.env = { NEXT_PUBLIC_API_URL: '/api/v1' }
+}
+
 export default nextConfig
