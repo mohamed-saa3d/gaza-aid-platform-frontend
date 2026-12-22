@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { LayoutGrid, Loader2, Lock } from "lucide-react"
+import Link from "next/link"
+import { LayoutGrid, Loader2, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -27,12 +28,14 @@ export function QuickDonateWidget() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [reviewing, setReviewing] = useState(false)
   const [amount, setAmount] = useState<number | null>(quickAmounts[2])
   const [customAmount, setCustomAmount] = useState<number | "">("")
 
   useEffect(() => {
     let cancelled = false
     setLoadingCategories(true)
+    setReviewing(false)
 
     getPublicCategories({ limit: 100 })
       .then((res) => {
@@ -40,7 +43,7 @@ export function QuickDonateWidget() {
         const list = Array.isArray(res?.data) ? res.data : []
         const primary = list.slice(0, PRIMARY_CATEGORY_COUNT)
         setCategories(primary)
-        setSelectedId((prev) => prev ?? primary[0]?.id ?? null)
+        setSelectedId((prev) => primary.some((c) => c.id === prev) ? prev : primary[0]?.id ?? null)
       })
       .catch((error) => {
         console.error("Failed to load quick-donate categories", error)
@@ -56,7 +59,8 @@ export function QuickDonateWidget() {
   }, [locale])
 
   const selectedAmount = amount ?? (customAmount === "" ? 0 : Number(customAmount))
-  const isDonateDisabled = !(selectedAmount > 0)
+  const cause = categories.find((c) => c.id === selectedId)
+  const isDonateDisabled = loadingCategories || !cause || !Number.isSafeInteger(selectedAmount) || selectedAmount <= 0
 
   const handleCustomAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextValue = event.target.value
@@ -73,7 +77,7 @@ export function QuickDonateWidget() {
 
     const numericValue = Number(nextValue)
 
-    if (!Number.isFinite(numericValue) || numericValue <= 0) {
+    if (!Number.isSafeInteger(numericValue) || numericValue <= 0) {
       setCustomAmount("")
       setAmount(null)
       return
@@ -83,12 +87,6 @@ export function QuickDonateWidget() {
     setAmount(null)
   }
 
-  const handleDonate = () => {
-    if (selectedAmount <= 0) {
-      return
-    }
-  }
-
   return (
     <div className="mx-auto w-full max-w-xl rounded-3xl border border-border bg-card p-4 shadow-lg sm:p-6">
       <h2 className="text-center font-heading text-lg font-bold text-foreground">{t.quickDonate.heading}</h2>
@@ -96,13 +94,13 @@ export function QuickDonateWidget() {
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         {loadingCategories ? (
-          <div className="col-span-3 flex items-center justify-center py-6">
+          <div className="col-span-3 flex min-h-[148px] items-center justify-center py-6">
             <Loader2 className="size-5 animate-spin text-primary" />
           </div>
         ) : categories.length === 0 ? (
-          <div className="col-span-3 flex flex-col items-center gap-1.5 py-6 text-center text-xs text-muted-foreground">
+          <div className="col-span-3 flex flex-col items-center gap-1.5 py-6 text-center text-sm text-muted-foreground">
             <LayoutGrid className="size-5" />
-            {t.common.noResults}
+            {t.quickDonate.noCauses}
           </div>
         ) : (
           categories.map((category) => {
@@ -167,13 +165,30 @@ export function QuickDonateWidget() {
       <Button
         className="mt-4 h-12 w-full rounded-xl text-base md:h-12 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
         disabled={isDonateDisabled}
-        onClick={handleDonate}
+        aria-expanded={reviewing && !isDonateDisabled}
+        aria-controls="quick-review"
+        onClick={() => setReviewing((open) => !open)}
       >
-        <Lock className="size-4" data-icon="inline-start" />
+        <ChevronDown aria-hidden="true" className={cn("size-4 motion-safe:transition-transform", reviewing && !isDonateDisabled && "rotate-180")} />
         {t.quickDonate.donateNow}
       </Button>
 
-      <p className="mt-3 text-center text-xs text-muted-foreground">{t.quickDonate.secureNote}</p>
+      <div id="quick-review" role="status">
+        {reviewing && !isDonateDisabled && cause && (
+          <div className="mt-3 rounded-xl border border-border bg-secondary/50 p-3 text-center text-sm leading-relaxed motion-safe:animate-in motion-safe:fade-in">
+            <p className="font-bold text-primary [overflow-wrap:anywhere]">
+              {cause.name || cause.nameAr || cause.nameEn} · <bdi>{formatCurrency(selectedAmount, locale)}</bdi>
+            </p>
+            <p className="mt-1 text-muted-foreground">{t.quickDonate.reviewNote}</p>
+          </div>
+        )}
+      </div>
+      <p className="mt-3 text-center text-sm leading-relaxed text-muted-foreground">
+        {t.quickDonate.secureNote}{" "}
+        <Link href="/donate-no-bank" className="font-bold text-primary underline underline-offset-4">
+          {t.donate.directLink}
+        </Link>
+      </p>
     </div>
   )
 }

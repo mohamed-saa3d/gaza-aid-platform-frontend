@@ -143,9 +143,11 @@ const ar = {
   quickDonate: {
     heading: "تبرع بسهولة وأمان",
     chooseReason: "اختر سبب تبرعك",
-    customAmountPlaceholder: "اضف مبلغ للتبرع",
-    donateNow: "تبرع الآن",
-    secureNote: "تجربة دفع آمنة 100%",
+    customAmountPlaceholder: "مبلغ آخر بالدولار",
+    donateNow: "مراجعة التبرع",
+    noCauses: "لا توجد فئات متاحة الآن. يمكنك استخدام التحويل المباشر.",
+    reviewNote: "هذه مراجعة لاختيارك فقط. لم يُخصم أي مبلغ. يتم التحويل خارج الموقع.",
+    secureNote: "الدفع الإلكتروني متوقف حالياً.",
   },
   why: {
     reachTitle: "نصل للآخرين",
@@ -268,6 +270,7 @@ const ar = {
     back: "رجوع",
     processing: "جارٍ إتمام التبرع...",
     confirmAmount: "تأكيد التبرع بمبلغ {amount}",
+    directLink: "طرق التحويل المباشر",
     unavailableTitle: "التبرع عبر الإنترنت غير متاح حالياً. يرجى استخدام طرق التبرع المباشر (بدون حساب بنكي).",
     yourAmount: "مبلغ تبرعك",
     secureNote: "معاملة مشفرة وآمنة بالكامل، تبرعك يصل مباشرة للمستفيدين دون أي رسوم إضافية.",
@@ -482,7 +485,7 @@ const ar = {
   httpErrors: {
     offline: "لا يوجد اتصال بالإنترنت، يرجى التحقق من الشبكة",
     timeout: "انتهت مهلة الاتصال بالسيرفر، يرجى المحاولة لاحقاً",
-    network: "تعذر الاتصال بالسيرفر، تأكد من تشغيل الباك إند",
+    network: "تعذّر تحميل البيانات. تحقّق من اتصالك وحاول مرة أخرى.",
     rateLimited: "تجاوزت عدد المحاولات المسموح بها، يرجى الانتظار",
     badRequest: "يرجى مراجعة البيانات المدخلة",
     unexpected: "حدث خطأ غير متوقع",
@@ -760,9 +763,11 @@ const en: LocaleDictionary = {
   quickDonate: {
     heading: "Donate easily and securely",
     chooseReason: "Choose your donation cause",
-    customAmountPlaceholder: "Add a donation amount",
-    donateNow: "Donate now",
-    secureNote: "100% secure payment experience",
+    customAmountPlaceholder: "Other amount in USD",
+    donateNow: "Review donation",
+    noCauses: "No causes are available right now. You can still use direct transfer.",
+    reviewNote: "This is a preview. No money has been taken. Transfers take place outside the site.",
+    secureNote: "Online payment is unavailable.",
   },
   why: {
     reachTitle: "We reach others",
@@ -882,6 +887,7 @@ const en: LocaleDictionary = {
     back: "Back",
     processing: "Completing your donation...",
     confirmAmount: "Confirm donation of {amount}",
+    directLink: "Direct transfer options",
     unavailableTitle: "Online payment is currently unavailable. Please use direct transfer options.",
     yourAmount: "Your donation amount",
     secureNote: "A fully encrypted and secure transaction. Your donation reaches beneficiaries directly with no extra fees.",
@@ -1096,7 +1102,7 @@ const en: LocaleDictionary = {
   httpErrors: {
     offline: "No internet connection. Please check your network",
     timeout: "The server request timed out. Please try again later",
-    network: "Could not reach the server. Make sure the backend is running",
+    network: "Could not load the data. Check your connection and try again.",
     rateLimited: "Too many attempts. Please wait",
     badRequest: "Please review the data you entered",
     unexpected: "Something went wrong",
