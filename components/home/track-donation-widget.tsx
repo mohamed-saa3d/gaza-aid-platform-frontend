@@ -27,6 +27,7 @@ export function TrackDonationWidget() {
     if (/^\d{0,6}$/.test(val)) {
       setDonationNumber(val)
       if (error) setError(null)
+      if (statusMessage) setStatusMessage(null)
     }
   }
 
@@ -60,26 +61,28 @@ export function TrackDonationWidget() {
             pattern="[0-9]*"
             maxLength={6}
             placeholder={t.home.trackPlaceholder}
+            aria-label={t.home.trackPlaceholder}
+            aria-invalid={Boolean(error)}
             value={donationNumber}
             onChange={handleInputChange}
-            className="h-11 rounded-xl pr-9 pl-3 text-sm placeholder:text-muted-foreground/70"
+            className="h-11 rounded-xl pr-9 pl-3 text-sm placeholder:text-muted-foreground"
           />
         </div>
 
         {error && (
-          <div className="flex items-center gap-1.5 text-xs font-medium text-destructive animate-in fade-in duration-200">
+          <div role="alert" className="flex items-center gap-1.5 text-sm font-medium text-destructive motion-safe:animate-in motion-safe:fade-in duration-200">
             <AlertCircle className="size-3.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {statusMessage && (
-          <div className="flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-800 dark:text-amber-300 animate-in fade-in slide-in-from-top-1 duration-300">
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-sm font-medium leading-relaxed text-amber-950 dark:text-amber-200 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200">
             <div className="flex items-center gap-2">
-              <Clock className="size-4 shrink-0 text-amber-600 dark:text-amber-400 animate-pulse" />
+              <Clock className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>{t.home.trackStatusLabel}</span>
             </div>
-            <span className="rounded-md bg-amber-500/20 px-2 py-0.5 font-bold text-amber-700 dark:text-amber-300">
+            <span className="rounded-md bg-amber-500/20 px-2 py-0.5 font-bold text-amber-950 dark:text-amber-200">
               {statusMessage}
             </span>
           </div>

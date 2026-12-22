@@ -72,7 +72,7 @@ export function SiteFooter() {
               />
               <span className="font-heading text-lg font-bold">{siteName}</span>
             </div>
-            <p className="text-sm leading-relaxed text-primary-foreground/75">
+            <p className="text-sm leading-relaxed text-primary-foreground/90">
               {t.footer.description}
             </p>
             <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export function SiteFooter() {
 
           <div className="flex flex-col gap-4">
             <h3 className="font-heading text-base font-bold">{t.footer.quickLinks}</h3>
-            <ul className="flex flex-col gap-3 text-sm text-primary-foreground/75">
+            <ul className="flex flex-col gap-3 text-sm text-primary-foreground/90">
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="transition-colors hover:text-primary-foreground">
@@ -103,7 +103,7 @@ export function SiteFooter() {
 
           <div className="flex flex-col gap-4">
             <h3 className="font-heading text-base font-bold">{t.footer.contactInfo}</h3>
-            <ul className="flex flex-col gap-3 text-sm text-primary-foreground/75">
+            <ul className="flex flex-col gap-3 text-sm text-primary-foreground/90">
               {contact.phone && (
                 <li className="flex items-center gap-2">
                   <Phone className="size-4 shrink-0" />
@@ -136,7 +136,7 @@ export function SiteFooter() {
 
           <div className="flex flex-col gap-4">
             <h3 className="font-heading text-base font-bold">{t.footer.newsletter}</h3>
-            <p className="text-sm text-primary-foreground/75">{t.footer.newsletterCopy}</p>
+            <p className="text-sm text-primary-foreground/90">{t.footer.newsletterCopy}</p>
             <form className="flex items-center gap-2" onSubmit={(e) => e.preventDefault()}>
               <Button type="submit" size="icon" variant="secondary" className="shrink-0 rounded-full">
                 <Send className="size-4" />
@@ -144,13 +144,13 @@ export function SiteFooter() {
               <Input
                 type="email"
                 placeholder={t.footer.emailPlaceholder}
-                className="border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/50"
+                className="border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/85"
               />
             </form>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-primary-foreground/15 pt-6 text-xs text-primary-foreground/60">
+        <div className="mt-10 flex flex-col gap-4 border-t border-primary-foreground/15 pt-6 text-xs text-primary-foreground/88">
           <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <p>
               © 2026 {siteName}. {t.footer.rights}
