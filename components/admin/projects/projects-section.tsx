@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { useState, useEffect, useCallback } from "react"
 import { AxiosError } from "axios"
 import Image from "next/image"
@@ -28,8 +27,6 @@ import {
   Pagination,
   PaginationContent,
   PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
 } from "@/components/ui/pagination"
 
 import { getProjects } from "./api"
@@ -37,7 +34,6 @@ import { getCategories } from "@/components/admin/categories/api"
 import type { Category } from "@/components/admin/categories/types"
 import type { Project } from "./types"
 import type { PaginatedResponse } from "@/types/models"
-import { useDebounce } from "@/hooks/use-debounce"
 import { formatCurrency } from "@/lib/currency"
 import { CreateProjectDialog } from "./create-project-dialog"
 import { UpdateProjectDialog } from "./update-project-dialog"
@@ -57,14 +53,6 @@ export function ProjectsSection() {
   // rejected, since they are neither MongoDB ObjectIds nor valid statuses.
   const [category, setCategory] = useState<string>("all")
   const [categories, setCategories] = useState<Category[]>([])
-
-  // 🔴 DEBOUNCED SEARCH: Prevents API flooding on rapid keystrokes (350ms delay)
-  const debouncedSearch = useDebounce(search, 350)
-
-  // Reset to page 1 whenever debounced search or category filter changes
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch, category])
 
   useEffect(() => {
     let cancelled = false
@@ -98,21 +86,31 @@ export function ProjectsSection() {
     } finally {
       setLoading(false)
     }
-  }, [page, limit, debouncedSearch, category])
+  }, [page, limit, category])
 
   useEffect(() => {
     fetchProjects()
   }, [fetchProjects])
 
   const projects = Array.isArray(projectsData?.data) ? projectsData!.data : [];
+  // The API supports category pagination but no text search. Filter this page only.
+  const query = search.trim().toLowerCase()
+  const matches = query
+    ? projects.filter((project) =>
+        [project.titleAr, project.titleEn, project.title].some((title) => title?.toLowerCase().includes(query))
+      )
+    : projects
+  const selectedCategory = categories.find((cat) => cat.id === category)
+  const labels = { ACTIVE: "نشط", COMPLETED: "مكتمل", PAUSED: "متوقف" }
   const meta = projectsData?.meta || { total: 0, page: 1, limit: 6, totalPages: 1 }
 
   return (
-    <Card className="flex flex-col justify-between">
+    <Card className="flex flex-col">
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2">
           <FolderKanban className="text-primary" />
-          إدارة المشاريع ({meta.total || 0})
+          إدارة المشاريع
+          <span className="rounded-full bg-primary/10 px-2 py-1 font-sans text-xs font-bold text-primary">{meta.total}</span>
         </CardTitle>
 
         <CreateProjectDialog
@@ -126,28 +124,34 @@ export function ProjectsSection() {
         />
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col justify-between gap-4">
+      <CardContent className="flex flex-1 flex-col gap-4">
         {/* Filters & Search Header */}
         <div className="flex flex-wrap gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative min-w-0 flex-[1_1_210px]">
             <Search className="absolute right-3 top-2.5 size-4 text-muted-foreground" />
             <Input
               className="pr-9"
-              placeholder="ابحث عن مشروع..."
+              aria-label="البحث في مشاريع هذه الصفحة"
+              placeholder="ابحث في هذه الصفحة..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
-          <div className="w-44">
+          <div className="min-w-0 flex-[1_1_142px]">
             <Select
               value={category}
               onValueChange={(val) => {
-                if (val) setCategory(val)
+                if (val) {
+                  setPage(1)
+                  setCategory(val)
+                }
               }}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="التصنيف" />
+              <SelectTrigger aria-label="تصفية المشاريع حسب الفئة">
+                <SelectValue className="min-w-0 truncate text-right">
+                  {category === "all" ? "كل التصنيفات" : selectedCategory?.nameAr || selectedCategory?.nameEn || "الفئة المحددة"}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">كل التصنيفات</SelectItem>
@@ -162,7 +166,7 @@ export function ProjectsSection() {
         </div>
 
         {/* Projects List Content */}
-        <div className="flex flex-col gap-3 min-h-[300px]">
+        <div className="flex flex-col gap-3">
           {loading ? (
             <div className="flex flex-col gap-3 py-6 items-center justify-center text-muted-foreground my-auto">
               <Loader2 className="size-8 animate-spin text-primary" />
@@ -177,14 +181,14 @@ export function ProjectsSection() {
                 إعادة المحاولة
               </Button>
             </div>
-          ) : projects.length === 0 ? (
+          ) : matches.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-center my-auto text-muted-foreground">
               <FolderKanban className="size-10 text-muted-foreground/50" />
-              <p className="text-sm font-medium">لم يتم العثور على أي مشاريع.</p>
-              <p className="text-xs">جرّب تغيير كلمات البحث أو قم بإضافة مشروع جديد.</p>
+              <p className="text-sm font-medium">{query ? "لا توجد نتائج في هذه الصفحة." : "لم يتم العثور على أي مشاريع."}</p>
+              <p className="text-xs">جرّب تغيير الفئة أو كلمات البحث.</p>
             </div>
           ) : (
-            projects.map((item) => {
+            matches.map((item) => {
               const targetVal = item.targetAmount || item.target || 0
               const fundedVal = item.collectedAmount || item.funded || 0
               const calcProgress =
@@ -195,9 +199,9 @@ export function ProjectsSection() {
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col sm:flex-row gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/40"
+                  className="flex min-w-0 flex-col gap-3 rounded-xl border p-3 sm:flex-row motion-safe:transition-colors hover:border-primary/40"
                 >
-                  <div className="relative h-24 w-full sm:w-28 flex-shrink-0 overflow-hidden rounded-md bg-muted">
+                  <div className="relative h-32 w-full sm:h-24 sm:w-20 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                     <Image
                       src={itemImage}
                       alt={itemTitle}
@@ -208,17 +212,12 @@ export function ProjectsSection() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-bold text-sm sm:text-base line-clamp-1">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold leading-6 [overflow-wrap:anywhere]">
                           {itemTitle}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          المستهدف: {formatCurrency(targetVal, "ar")} · تم جمع:{" "}
-                          {formatCurrency(fundedVal, "ar")}
-                        </p>
                       </div>
-
-                      <div className="flex items-center gap-1">
+                      <div className="flex shrink-0 gap-2 [&_button]:size-9 [&_button]:rounded-lg [&_button]:border">
                         <UpdateProjectDialog project={item} onSuccess={fetchProjects} />
                         <DeleteProjectDialog
                           projectId={item.id}
@@ -228,10 +227,14 @@ export function ProjectsSection() {
                       </div>
                     </div>
 
-                    <Progress value={calcProgress} className="mt-3 h-2" />
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-muted-foreground">
+                      <span>تم جمع <bdi className="font-bold text-primary">{formatCurrency(fundedVal, "ar")}</bdi></span>
+                      <span>المستهدف <bdi>{formatCurrency(targetVal, "ar")}</bdi></span>
+                    </div>
+                    <Progress aria-label={itemTitle} value={Math.min(100, Math.max(0, calcProgress))} className="mt-3 h-2" />
                     <div className="mt-1 flex items-center justify-between text-xs">
                       <span className="text-primary font-medium">{calcProgress}% مكتمل</span>
-                      <span className="text-muted-foreground capitalize">{item.status}</span>
+                      <span className="rounded-full bg-muted px-2 py-1 font-semibold text-foreground">{labels[item.status] ?? item.status}</span>
                     </div>
                   </div>
                 </article>
@@ -244,7 +247,7 @@ export function ProjectsSection() {
         {meta.totalPages > 1 && (
           <div className="pt-2 border-t">
             <Pagination>
-              <PaginationContent className="flex items-center gap-2">
+              <PaginationContent className="flex flex-wrap items-center justify-center gap-2">
                 <PaginationItem>
                   <Button
                     variant="ghost"
@@ -252,13 +255,13 @@ export function ProjectsSection() {
                     disabled={page <= 1 || loading}
                     onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
                   >
-                    <PaginationPrevious />
+                    السابق
                   </Button>
                 </PaginationItem>
 
-                <span className="text-xs font-medium px-3 text-muted-foreground">
+                <PaginationItem className="text-xs font-medium text-muted-foreground">
                   صفحة {meta.page} من {meta.totalPages}
-                </span>
+                </PaginationItem>
 
                 <PaginationItem>
                   <Button
@@ -267,7 +270,7 @@ export function ProjectsSection() {
                     disabled={page >= meta.totalPages || loading}
                     onClick={() => setPage((prev) => Math.min(prev + 1, meta.totalPages))}
                   >
-                    <PaginationNext />
+                    التالي
                   </Button>
                 </PaginationItem>
               </PaginationContent>
