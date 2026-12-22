@@ -90,11 +90,11 @@ export function QuickDonateWidget() {
   }
 
   return (
-    <div className="w-full max-w-xs sm:max-w-sm rounded-3xl border border-border bg-card p-6 shadow-xl">
-      <h3 className="text-center font-heading text-lg font-bold text-foreground">{t.quickDonate.heading}</h3>
-      <p className="mt-1 text-center text-xs text-muted-foreground">{t.quickDonate.chooseReason}</p>
+    <div className="mx-auto w-full max-w-xl rounded-3xl border border-border bg-card p-4 shadow-lg sm:p-6">
+      <h2 className="text-center font-heading text-lg font-bold text-foreground">{t.quickDonate.heading}</h2>
+      <p className="mt-1 text-center text-sm text-muted-foreground">{t.quickDonate.chooseReason}</p>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <div className="mt-4 grid grid-cols-3 gap-2">
         {loadingCategories ? (
           <div className="col-span-3 flex items-center justify-center py-6">
             <Loader2 className="size-5 animate-spin text-primary" />
@@ -113,11 +113,12 @@ export function QuickDonateWidget() {
               <button
                 key={category.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedId(category.id)}
                 className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-xs font-medium transition-colors",
+                  "flex min-h-[70px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 py-2 text-xs font-semibold leading-relaxed [overflow-wrap:anywhere] motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:text-sm",
                   active
-                    ? "border-primary bg-primary/10 text-primary"
+                    ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
                     : "border-border text-muted-foreground hover:border-primary/40 hover:bg-secondary",
                 )}
               >
@@ -129,17 +130,18 @@ export function QuickDonateWidget() {
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <div className="mt-4 grid grid-cols-3 gap-2">
         {quickAmounts.map((value) => (
           <button
             key={value}
             type="button"
+            aria-pressed={amount === value}
             onClick={() => {
               setAmount(value)
               setCustomAmount("")
             }}
             className={cn(
-              "rounded-xl border px-3 py-2 text-sm font-semibold transition-colors",
+              "min-h-11 rounded-xl border px-1 py-2 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring",
               amount === value
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-foreground hover:border-primary/40",
@@ -154,15 +156,16 @@ export function QuickDonateWidget() {
         <Input
           type="number"
           inputMode="numeric"
+          aria-label={t.quickDonate.customAmountPlaceholder}
           placeholder={t.quickDonate.customAmountPlaceholder}
           value={customAmount}
           onChange={handleCustomAmountChange}
-          className="h-11 rounded-xl text-center"
+          className="h-11 rounded-xl text-center md:h-11"
         />
       </div>
 
       <Button
-        className="mt-4 h-12 w-full rounded-xl text-base"
+        className="mt-4 h-12 w-full rounded-xl text-base md:h-12 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
         disabled={isDonateDisabled}
         onClick={handleDonate}
       >
@@ -170,7 +173,7 @@ export function QuickDonateWidget() {
         {t.quickDonate.donateNow}
       </Button>
 
-      <p className="mt-3 text-center text-[11px] text-muted-foreground">{t.quickDonate.secureNote}</p>
+      <p className="mt-3 text-center text-xs text-muted-foreground">{t.quickDonate.secureNote}</p>
     </div>
   )
 }
