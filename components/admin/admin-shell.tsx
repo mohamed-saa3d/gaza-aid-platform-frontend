@@ -7,14 +7,13 @@ import {
   CircleHelp,
   FileText,
   LogOut,
-  Megaphone,
+  HeartHandshake,
   Newspaper,
   Menu,
   Tags,
   Globe,
 } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetTrigger, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useState, useEffect } from 'react'
@@ -87,18 +86,38 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             aria-current={active ? 'page' : undefined}
             onClick={() => setSheetOpen(false)}
             className={cn(
-              'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+              'flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
               active
-                ? 'bg-primary/10 text-primary'
+                ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
-            <Icon className='size-5' />
+            <Icon aria-hidden className='size-5 shrink-0' />
             {label}
+            {active && <span aria-hidden className='ms-auto size-2 shrink-0 rounded-full bg-[#e7b54d]' />}
           </Link>
         )
       })}
     </>
+  )
+
+  const footer = (
+    <div className='mt-auto flex flex-col gap-1 border-t p-4'>
+      <a
+        href={`https://wa.me/201092731005?text=${encodeURIComponent("السلام عليكم عندي استفسار بخصوص لوحات التحكم او غيره الخاصه بمشروع غزه")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className='flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted'
+      >
+        <CircleHelp className='size-5' /> مركز المساعدة
+      </a>
+      <button
+        onClick={handleLogout}
+        className='flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-destructive hover:bg-destructive/5 text-right'
+      >
+        <LogOut className='size-5' /> تسجيل الخروج
+      </button>
+    </div>
   )
 
   return (
@@ -107,73 +126,60 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetTrigger asChild>
           <button
-            className='fixed top-5 end-4 z-30 flex size-10 items-center justify-center rounded-full bg-card lg:hidden'
+            className='fixed top-3.5 end-4 z-30 flex size-11 items-center justify-center rounded-xl border bg-card text-primary lg:hidden'
             aria-label='فتح قائمة الإدارة'
           >
             <Menu className='size-6' />
           </button>
         </SheetTrigger>
-        <SheetContent side='right' className='w-72 bg-card p-4' dir='rtl'>
-          <SheetTitle className='sr-only'>قائمة الإدارة</SheetTitle>
-          <nav className='flex flex-col gap-1'>{NavList}</nav>
+        <SheetContent side='right' className='max-w-72 overflow-y-auto bg-card p-0' dir='rtl'>
+          <SheetTitle className='border-b p-5 pe-14 font-heading text-primary'>قائمة الإدارة</SheetTitle>
+          <nav className='flex flex-col gap-2 px-3'>{NavList}</nav>
+          {footer}
         </SheetContent>
       </Sheet>
 
       {/* Desktop sidebar – RTL aware */}
-      <aside className='fixed inset-y-0 start-0 z-20 hidden w-72 border-e bg-card lg:flex lg:flex-col'>
-        <div className='flex items-center gap-3 border-b px-6 py-6'>
-          <div className='flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
-            <Megaphone />
-          </div>
+      <aside className='fixed inset-y-0 start-0 z-20 hidden w-72 overflow-y-auto border-e bg-card lg:flex lg:flex-col'>
+        <div className='flex min-h-24 items-center gap-3 bg-primary px-6 py-5 text-primary-foreground'>
+          <span className='grid size-11 place-items-center rounded-xl bg-white/10 text-[#e7b54d]'>
+            <HeartHandshake aria-hidden className='size-6' />
+          </span>
           <div>
-            <p className='font-heading text-lg font-bold text-primary'>للأدمن فقط</p>
-            <p className='text-xs text-muted-foreground'>مدير النظام</p>
+            <p className='font-heading text-base font-bold'>مؤسسة قدس للإغاثة</p>
+            <p className='mt-1 text-xs text-white/90'>لوحة الإدارة</p>
           </div>
         </div>
-        <nav aria-label='القائمة الرئيسية' className='flex flex-1 flex-col gap-1 p-4'>
+        <nav aria-label='القائمة الرئيسية' className='flex flex-1 flex-col gap-2 p-4'>
           {NavList}
         </nav>
-        <div className='flex flex-col gap-2 border-t p-4'>
-          <a
-            href={`https://wa.me/201092731005?text=${encodeURIComponent("السلام عليكم عندي استفسار بخصوص لوحات التحكم او غيره الخاصه بمشروع غزه")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className='flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted'
-          >
-            <CircleHelp className='size-5' /> مركز المساعدة
-          </a>
-          <button
-            onClick={handleLogout}
-            className='flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted text-right'
-          >
-            <LogOut className='size-5' /> تسجيل الخروج
-          </button>
-        </div>
+        {footer}
       </aside>
 
       {/* Main content */}
       <div className='lg:ms-72'>
-        <header className='sticky top-0 z-10 flex h-20 items-center justify-between border-b bg-card/95 ps-5 pe-18 backdrop-blur lg:px-10'>
-          <div className='flex items-center gap-3'>
+        <header className='sticky top-0 z-10 flex h-18 items-center justify-between gap-3 border-b bg-card ps-4 pe-18 lg:px-8'>
+          <div className='flex min-w-0 items-center gap-3'>
             <Avatar className='size-10'>
               <AvatarFallback className='bg-primary/10 text-primary font-bold'>
                 {user?.name ? user.name.slice(0, 1) : 'أ'}
               </AvatarFallback>
             </Avatar>
-            <div className='hidden sm:block'>
-              <p className='text-sm font-bold'>{user?.name || 'أمن المنصة'}</p>
+            <div className='hidden min-w-0 sm:block'>
+              <p className='truncate text-sm font-bold'>{user?.name || 'مدير المنصة'}</p>
               <p className='text-xs text-muted-foreground'>مسؤول النظام</p>
             </div>
           </div>
-          <div className='flex items-center gap-3'>
-            <span className='font-heading text-lg font-bold sm:text-xl'>لوحة الإدارة</span>
-            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='relative'>
+          <div className='flex items-center gap-3 text-primary'>
+            <span className='font-heading text-sm font-bold sm:text-base'>
+              {visibleNavItems.find(({ href }) => pathname === href)?.label ?? 'لوحة الإدارة'}
+            </span>
+            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-muted'>
               <Bell className='size-5 text-primary' />
-              <Badge className='absolute -end-2 -top-2 size-4 justify-center rounded-full p-0 text-[10px]'>4</Badge>
             </Link>
           </div>
         </header>
-        <main className='mx-auto max-w-7xl p-5 md:p-8'>{children}</main>
+        <main className='mx-auto max-w-7xl p-4 md:p-8'>{children}</main>
       </div>
     </div>
   )
