@@ -56,8 +56,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>
   }
 
-  const visibleNavItems = allNavItems
-
   const handleLogout = async () => {
     await logout('admin')
     router.push('/admin/login')
@@ -75,10 +73,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return null
   }
 
+  const currentSection = allNavItems.find(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+  )
+
   const NavList = (
     <>
-      {visibleNavItems.map(({ href, label, icon: Icon }) => {
-        const active = href === '/admin' ? pathname === href : pathname.startsWith(href)
+      {allNavItems.map(({ href, label, icon: Icon }) => {
+        const active = currentSection?.href === href
         return (
           <Link
             key={href}
@@ -170,11 +172,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <p className='text-xs text-muted-foreground'>مسؤول النظام</p>
             </div>
           </div>
-          <div className='flex items-center gap-3 text-primary'>
-            <span className='font-heading text-sm font-bold sm:text-base'>
-              {visibleNavItems.find(({ href }) => pathname === href)?.label ?? 'لوحة الإدارة'}
+          <div className='flex min-w-0 items-center gap-2 text-primary sm:gap-3'>
+            <span className='text-balance font-heading text-sm font-bold leading-snug sm:text-base'>
+              {currentSection?.label ?? 'لوحة الإدارة'}
             </span>
-            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-muted'>
+            <Link href='/admin/notifications' aria-label="الإشعارات والتقارير" className='grid size-11 shrink-0 place-items-center rounded-xl border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'>
               <Bell className='size-5 text-primary' />
             </Link>
           </div>
