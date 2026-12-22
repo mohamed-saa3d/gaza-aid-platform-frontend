@@ -7,7 +7,7 @@ export default function WebsiteProfilePage() {
         <p className="text-sm font-medium text-primary">إدارة المنصة</p>
         <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight">ملف الموقع</h1>
         <p className="mt-2 text-muted-foreground">
-          تحكم في اسم الموقع وشعاره كما يظهران للزوار في ترويسة الموقع وتذييله.
+          حدّث أرقام الأثر التي تظهر للزوار في الصفحة الرئيسية.
         </p>
       </div>
 

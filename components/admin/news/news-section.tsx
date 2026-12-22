@@ -51,12 +51,12 @@ function NewsSection() {
       item.titleEn.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  if (loading) return <p>Loading...</p>
-  if (error) return <p>Error loading news.</p>
+  if (loading) return <p role="status" className="rounded-xl bg-card p-5 text-muted-foreground">جارٍ تحميل الأخبار…</p>
+  if (error) return <p role="alert" className="rounded-xl border border-destructive/25 bg-destructive/5 p-5 text-destructive">تعذّر تحميل الأخبار حالياً.</p>
 
   return (
     <Card>
-      <CardHeader className="flex-row items-center justify-between">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2">
           <Newspaper className="text-primary" />
           إدارة الأخبار
@@ -81,7 +81,7 @@ function NewsSection() {
               <div className="relative h-28">
                 <Image src={item.imageUrl} alt={item.titleAr} fill className="object-cover" />
                 {item.isUrgent && (
-                  <span className="absolute top-2 right-2 rounded bg-destructive px-2 py-0.5 text-xs font-bold text-destructive-foreground">
+                  <span className="absolute top-2 right-2 rounded bg-destructive px-2 py-0.5 text-xs font-bold text-white">
                     عاجل
                   </span>
                 )}
