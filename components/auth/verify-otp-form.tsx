@@ -65,7 +65,7 @@ export function VerifyOtpForm() {
         otp: data.code,
       })
       toast.success(t.auth.otpConfirm)
-      router.push("/profile")
+      router.replace("/login")
     } catch (err: any) {
       // Clear OTP input for immediate error recovery and re-entry
       setValue("code", "")
