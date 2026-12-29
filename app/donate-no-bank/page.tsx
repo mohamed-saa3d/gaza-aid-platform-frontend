@@ -6,7 +6,7 @@ import { useLocale } from "@/components/locale-provider"
 import { TransferMethodCard } from "@/components/donate-no-bank/transfer-method-card"
 
 export default function DonateNoBankPage() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   const trustPoints = [
     { icon: ShieldCheck, label: t.donateNoBank.trustSecure, description: t.donateNoBank.trustSecureDesc },
@@ -45,7 +45,10 @@ export default function DonateNoBankPage() {
           order="02"
           image="/images/mobile-wallet-transfer.png"
           imageAlt={t.donateNoBank.walletAlt}
-          fieldLabel={t.donateNoBank.phoneLabel}
+          secondaryLabel={t.donateNoBank.accountNameLabel}
+          secondaryIcon="user"
+          secondaryValue={t.donateNoBank.accountNameValue}
+          fieldLabel={`${locale === "ar" ? "فودافون كاش" : "Vodafone Cash"} (${t.donateNoBank.phoneLabel})`}
           fieldIcon="phone"
           fieldValue="01080874523 "
         />
