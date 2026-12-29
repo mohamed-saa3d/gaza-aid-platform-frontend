@@ -65,8 +65,8 @@ export function TransferMethodCard({
 
       <CardContent className="flex flex-col gap-5 px-0">
         <div className="flex items-center gap-4">
-          <div className="relative size-14 shrink-0 overflow-hidden rounded-xl">
-            <Image src={image || "/placeholder.svg"} alt={imageAlt} fill className="object-cover" />
+          <div className="relative h-14 w-[84px] shrink-0 overflow-hidden rounded-xl">
+            <Image src={image || "/placeholder.svg"} alt={imageAlt} fill sizes="84px" className="object-contain" />
           </div>
 
           <div className="flex flex-col gap-1">

@@ -32,7 +32,7 @@ export default function DonateNoBankPage() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <TransferMethodCard
           order="01"
-          image="/images/instapay-transfer.png"
+          image="/images/instapay.png"
           imageAlt={t.donateNoBank.instapayAlt}
           secondaryLabel={t.donateNoBank.accountNameLabel}
           secondaryIcon="user"
@@ -43,7 +43,7 @@ export default function DonateNoBankPage() {
         />
         <TransferMethodCard
           order="02"
-          image="/images/mobile-wallet-transfer.png"
+          image="/images/vodafone-cash.png"
           imageAlt={t.donateNoBank.walletAlt}
           secondaryLabel={t.donateNoBank.accountNameLabel}
           secondaryIcon="user"
