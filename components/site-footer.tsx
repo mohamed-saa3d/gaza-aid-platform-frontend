@@ -155,9 +155,6 @@ export function SiteFooter() {
             <p>
               © 2026 {siteName}. {t.footer.rights}
             </p>
-            <div className="flex items-center gap-1.5 rounded-full bg-primary-foreground/10 px-3 py-1.5">
-              <span>{t.footer.license}</span>
-            </div>
           </div>
 
           <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">

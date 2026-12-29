@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { CalendarDays } from "lucide-react"
+import { NewsDate } from "@/components/news/news-date"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -19,10 +19,7 @@ export function FeaturedArticleCard({ article }: { article: News }) {
           <h2 className="text-balance font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl">
             {article.title || article.titleAr || article.titleEn}
           </h2>
-          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            {article.createdAt ?? ""}
-            <CalendarDays className="size-3.5" aria-hidden="true" />
-          </span>
+          <NewsDate value={article.createdAt} featured />
           <p className="text-pretty leading-relaxed text-muted-foreground">
             {article.description || article.descriptionAr || article.descriptionEn}
           </p>
