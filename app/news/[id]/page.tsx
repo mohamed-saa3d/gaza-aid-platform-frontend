@@ -3,7 +3,8 @@
 import { use, useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { CalendarDays, Loader2, AlertCircle, Newspaper, ExternalLink } from "lucide-react"
+import { NewsDate } from "@/components/news/news-date"
+import { Loader2, AlertCircle, Newspaper, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -14,7 +15,7 @@ import type { NewsItemData } from "@/components/admin/news/types"
 
 export default function NewsDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const { locale, t } = useLocale()
+  const { t } = useLocale()
   const [news, setNews] = useState<NewsItemData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -80,16 +81,7 @@ export default function NewsDetailPage({ params }: { params: Promise<{ id: strin
                   {t.news.urgent}
                 </Badge>
               )}
-              {news.createdAt && (
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <CalendarDays className="size-3.5" />
-                  {new Date(news.createdAt).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </span>
-              )}
+              <NewsDate value={news.createdAt} />
             </div>
 
             <h1 className="font-heading text-2xl font-extrabold text-foreground sm:text-3xl leading-snug">
