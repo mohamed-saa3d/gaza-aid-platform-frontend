@@ -22,7 +22,6 @@ export function LifeSavingProjects({ initial }: { initial?: Project[] }) {
       return
     }
     let cancelled = false
-    setLoading(true)
     async function fetchProjects() {
       try {
         const res = await getPublicProjects({ limit: 6 })
@@ -71,7 +70,7 @@ export function LifeSavingProjects({ initial }: { initial?: Project[] }) {
 
             {/* Right Column on Desktop */}
             <div className="flex flex-col gap-8">
-              <FeaturedProjectCarousel projects={featured} />
+              <FeaturedProjectCarousel key={locale} projects={featured} />
             </div>
           </div>
         </>
