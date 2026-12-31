@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import Image from "@/components/content-image"
 import { Sprout, Loader2, AlertCircle, Share2, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

@@ -18,6 +18,7 @@ export function HeroSection({ initial }: { initial?: Category[] }) {
         <div className="relative isolate flex min-h-[360px] min-w-0 flex-col items-start justify-between gap-20 overflow-hidden rounded-3xl bg-[#082c20] p-5 sm:min-h-[440px] sm:p-8 lg:col-start-2 lg:row-start-1 lg:min-h-[560px] lg:self-stretch lg:rounded-none lg:p-10">
           <Image
             src="/images/hero-child.webp"
+            sizes="(min-width: 1280px) 796px, (min-width: 1024px) calc(100vw - 484px), 100vw"
             alt={t.hero.imageAlt}
             fill
             preload
