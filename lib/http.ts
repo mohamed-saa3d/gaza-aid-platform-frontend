@@ -84,6 +84,7 @@ export type AuthScope = 'user' | 'admin'
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
+    skipRefresh?: boolean
     authScope?: AuthScope
     /**
      * Status codes whose global toast should be suppressed because the calling
@@ -144,7 +145,7 @@ const refreshScope = (scope: AuthScope): Promise<void> => {
     refreshPromises[scope] = axios.post(
       `${BASE_URL}${refreshEndpoints[scope]}`,
       {},
-      { withCredentials: true },
+      { withCredentials: true, timeout: 20000 },
     ).then(() => undefined).finally(() => {
       refreshPromises[scope] = null
     })
@@ -164,6 +165,13 @@ const PUBLIC_ROUTES = [
 ]
 
 http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    config.data.forEach(value => {
+      if (typeof value !== "string" && value.size > 4 * 1024 * 1024) {
+        throw new Error(getActiveLocale() === "ar" ? "الحد الأقصى للصورة ٤ ميجابايت" : "Maximum image size is 4 MiB")
+      }
+    })
+  }
   const requestId = makeRequestId()
   const headers = { ...(config.headers as Record<string, string> | undefined) }
   headers['X-Correlation-Id'] = requestId
@@ -213,6 +221,7 @@ http.interceptors.response.use(
       typeof window !== "undefined" &&
       PUBLIC_ROUTES.some((path) => window.location.pathname.startsWith(path))
 
+    if (!axios.isAxiosError(error)) return Promise.reject(error)
     if (!error.response) {
       const errors = dictionary[getActiveLocale()].httpErrors
       if (typeof window !== "undefined" && !window.navigator.onLine) {
@@ -244,7 +253,7 @@ http.interceptors.response.use(
       isAuthEndpoint,
     })
 
-    if (status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
+    if (status === 401 && originalRequest && !originalRequest.skipRefresh && !originalRequest._retry && !isAuthEndpoint) {
       if (isPublicPage) {
         return Promise.reject(error)
       }
@@ -257,7 +266,8 @@ http.interceptors.response.use(
         await refreshScope(scope)
         return http(originalRequest)
       } catch (refreshError) {
-        if (typeof window !== 'undefined') {
+        const status = axios.isAxiosError(refreshError) ? refreshError.response?.status : undefined
+        if ((status === 401 || status === 403) && typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent<AuthScope>('auth:session-expired', { detail: scope }))
         }
 
