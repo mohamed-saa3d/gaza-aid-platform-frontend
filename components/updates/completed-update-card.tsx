@@ -15,8 +15,8 @@ export function CompletedUpdateCard({ project }: { project: Project }) {
     project.categoryName ||
     (typeof project.category === "object" ? project.category?.name : undefined) ||
     t.updates.completedBadge
-  const dateStr = project.updatedAt
-    ? new Date(project.updatedAt).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US")
+  const dateStr = project.completedAt
+    ? new Date(project.completedAt).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US")
     : ""
 
   return (
@@ -29,11 +29,11 @@ export function CompletedUpdateCard({ project }: { project: Project }) {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-        <Badge className="absolute right-4 top-4 gap-1 rounded-full bg-primary text-primary-foreground">
+        <Badge className="absolute start-4 top-4 gap-1 rounded-full bg-primary text-primary-foreground">
           <CheckCircle2 className="size-3.5" aria-hidden="true" />
           {t.updates.completedPercent}
         </Badge>
-        <div className="absolute bottom-4 right-4 max-w-[80%]">
+        <div className="absolute bottom-4 start-4 max-w-[80%]">
           <p className="text-xs font-medium text-primary-foreground/80">{categoryName}</p>
           <h3 className="font-heading text-lg font-bold text-primary-foreground text-pretty">
             {title}
