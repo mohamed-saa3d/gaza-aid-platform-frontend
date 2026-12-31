@@ -11,14 +11,20 @@ import type { Category } from "@/components/admin/categories/types"
 /** How many categories the Home strip shows before collapsing the rest. */
 const PRIMARY_CATEGORY_COUNT = 6
 
-export function CategoryStrip() {
+export function CategoryStrip({ initial }: { initial?: Category[] }) {
   const { locale, t } = useLocale()
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
+  const [categories, setCategories] = useState<Category[]>(initial ?? [])
+  const [loading, setLoading] = useState(!initial)
 
   const [failed, setFailed] = useState(false)
   const [attempt, retry] = useState(0)
   useEffect(() => {
+    if (locale === "ar" && initial && !attempt) {
+      setCategories(initial)
+      setFailed(false)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setFailed(false)
     let cancelled = false
@@ -39,7 +45,7 @@ export function CategoryStrip() {
     return () => {
       cancelled = true
     }
-  }, [locale, attempt])
+  }, [initial, locale, attempt])
 
   if (loading) {
     return (

@@ -150,9 +150,17 @@ export interface PlatformSettings {
   updatedAt: string
 }
 
-export async function getPublicSettings(): Promise<ApiResponse<PlatformSettings>> {
-  const response = await publicGet<ApiResponse<PlatformSettings>>("/settings")
-  return response.data
+const pendingSettings = new Map<string, Promise<ApiResponse<PlatformSettings>>>()
+
+export function getPublicSettings(): Promise<ApiResponse<PlatformSettings>> {
+  const read = () => publicGet<ApiResponse<PlatformSettings>>("/settings").then(r => r.data)
+  if (typeof window === "undefined") return read()
+  const key = getActiveLocale()
+  const pending = pendingSettings.get(key)
+  if (pending) return pending
+  const request = read().finally(() => pendingSettings.delete(key))
+  pendingSettings.set(key, request)
+  return request
 }
 
 // ── Platform Ratings ───────────────────────────────────────────────

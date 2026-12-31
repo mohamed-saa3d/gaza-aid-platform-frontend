@@ -23,11 +23,11 @@ import type { Category } from "@/components/admin/categories/types"
  */
 const PRIMARY_CATEGORY_COUNT = 6
 
-export function QuickDonateWidget() {
+export function QuickDonateWidget({ initial }: { initial?: Category[] }) {
   const { locale, t } = useLocale()
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loadingCategories, setLoadingCategories] = useState(true)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [categories, setCategories] = useState<Category[]>(initial?.slice(0, PRIMARY_CATEGORY_COUNT) ?? [])
+  const [loadingCategories, setLoadingCategories] = useState(!initial)
+  const [selectedId, setSelectedId] = useState<string | null>(initial?.[0]?.id ?? null)
   const [reviewing, setReviewing] = useState(false)
   const [amount, setAmount] = useState<number | null>(quickAmounts[2])
   const [customAmount, setCustomAmount] = useState<number | "">("")
@@ -37,6 +37,13 @@ export function QuickDonateWidget() {
     setLoadingCategories(true)
     setReviewing(false)
 
+    if (locale === "ar" && initial) {
+      const primary = initial.slice(0, PRIMARY_CATEGORY_COUNT)
+      setCategories(primary)
+      setSelectedId(prev => primary.some(c => c.id === prev) ? prev : primary[0]?.id ?? null)
+      setLoadingCategories(false)
+      return
+    }
     getPublicCategories({ limit: 100 })
       .then((res) => {
         if (cancelled) return
@@ -56,7 +63,7 @@ export function QuickDonateWidget() {
     return () => {
       cancelled = true
     }
-  }, [locale])
+  }, [initial, locale])
 
   const selectedAmount = amount ?? (customAmount === "" ? 0 : Number(customAmount))
   const cause = categories.find((c) => c.id === selectedId)

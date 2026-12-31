@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { QuickDonateWidget } from "@/components/home/quick-donate-widget"
 import { useLocale } from "@/components/locale-provider"
 
-export function HeroSection() {
+import type { Category } from "@/components/admin/categories/types"
+
+export function HeroSection({ initial }: { initial?: Category[] }) {
   const { t } = useLocale()
 
   return (
@@ -55,7 +57,7 @@ export function HeroSection() {
           </div>
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:py-6">
-          <QuickDonateWidget />
+          <QuickDonateWidget initial={initial} />
         </div>
       </div>
     </section>

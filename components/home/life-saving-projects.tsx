@@ -10,25 +10,34 @@ import { getPublicProjects } from "@/lib/api/public"
 import { useLocale } from "@/components/locale-provider"
 import type { Project } from "@/components/admin/projects/types"
 
-export function LifeSavingProjects() {
+export function LifeSavingProjects({ initial }: { initial?: Project[] }) {
   const { locale, t } = useLocale()
-  const [projects, setProjects] = useState<Project[]>([])
-  const [loading, setLoading] = useState(true)
+  const [projects, setProjects] = useState<Project[]>(initial ?? [])
+  const [loading, setLoading] = useState(!initial)
 
   useEffect(() => {
+    if (locale === "ar" && initial) {
+      setProjects(initial)
+      setLoading(false)
+      return
+    }
+    let cancelled = false
+    setLoading(true)
     async function fetchProjects() {
       try {
         const res = await getPublicProjects({ limit: 6 })
         const data = Array.isArray(res?.data) ? res.data : []
-        setProjects(data)
+        if (!cancelled) setProjects(data)
       } catch (err) {
+        if (!cancelled) setProjects([])
         console.error("Failed to load home projects", err)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
     fetchProjects()
-  }, [locale])
+    return () => { cancelled = true }
+  }, [initial, locale])
 
   const featured = projects.slice(0, 3)
 
