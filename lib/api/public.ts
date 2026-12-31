@@ -14,7 +14,9 @@ import type { Category, CategoryListResponse } from "@/components/admin/categori
 import type { ApiResponse } from "@/lib/http"
 
 function publicGet<T>(url: string, options: { params?: object } = {}) {
-  return http.get<T>(url, { ...options, skipRefresh: true })
+  const proxy = process.env.NEXT_PUBLIC_PROXY_LISTS === "1" &&
+    ["/categories", "/projects", "/projects/stats", "/settings"].includes(url)
+  return http.get<T>(url, { ...options, ...(proxy ? { baseURL: "/api/v1" } : {}), skipRefresh: true })
 }
 
 // ── FAQ ────────────────────────────────────────────────────────────
