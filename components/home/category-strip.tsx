@@ -16,7 +16,11 @@ export function CategoryStrip() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
 
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   useEffect(() => {
+    setLoading(true)
+    setFailed(false)
     let cancelled = false
 
     // Uses the full category listing (not `/projects/categories`), because the
@@ -27,7 +31,7 @@ export function CategoryStrip() {
       .then((res) => {
         if (!cancelled) setCategories(Array.isArray(res?.data) ? res.data : [])
       })
-      .catch((err) => console.error("Failed to load categories", err))
+      .catch(() => { if (!cancelled) setFailed(true) })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
@@ -35,17 +39,24 @@ export function CategoryStrip() {
     return () => {
       cancelled = true
     }
-  }, [locale])
+  }, [locale, attempt])
 
   if (loading) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
         <div className="flex justify-center">
-          <Loader2 className="animate-spin text-primary size-6" />
+          <Loader2 role="status" aria-label={t.common.loading} className="animate-spin text-primary size-6" />
         </div>
       </section>
     )
   }
+
+  if (failed) return (
+    <div role="alert" className="py-6 text-center">
+      {t.common.error}
+      <button type="button" className="ms-3 min-h-11 underline" onClick={() => retry(n => n + 1)}>{t.common.retry}</button>
+    </div>
+  )
 
   if (categories.length === 0) {
     return null

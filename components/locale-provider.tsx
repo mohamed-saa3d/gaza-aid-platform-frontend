@@ -53,7 +53,11 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const toggleLocale = () => setLocale((prev) => (prev === "ar" ? "en" : "ar"))
+  const toggleLocale = () => {
+    const next = locale === "ar" ? "en" : "ar"
+    setActiveLocale(next)
+    setLocale(next)
+  }
 
   return (
     <LocaleContext.Provider value={{ locale, dir, t: dictionary[locale], toggleLocale }}>
