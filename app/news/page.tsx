@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function NewsPage() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumb label="news" />
 
       <div className="mb-10 text-center">
@@ -18,6 +18,6 @@ export default function NewsPage() {
       </div>
 
       <NewsPageClient />
-    </main>
+    </div>
   );
 }

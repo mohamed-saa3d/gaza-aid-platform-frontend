@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumb label="contact" />
 
       <LocalizedHeading section="contact" titleKey="title" subtitleKey="subtitle" icon={<MessageCircle className="size-7 text-primary" aria-hidden="true" />} />
@@ -31,6 +31,6 @@ export default function ContactPage() {
       <div className="mt-10">
         <ContactTrustStrip />
       </div>
-    </main>
+    </div>
   )
 }

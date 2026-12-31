@@ -31,12 +31,12 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <main className="mx-auto flex min-h-[420px] max-w-7xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[420px] max-w-7xl items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
         <div role="status" className="flex items-center gap-3 rounded-full border border-border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm">
           <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
           {t.profile.loading}
         </div>
-      </main>
+      </div>
     )
   }
 
@@ -45,7 +45,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumb label="profile" />
 
       <div className="mb-8">
@@ -83,6 +83,6 @@ export default function ProfilePage() {
           <SecurityCard />
         </TabsContent>
       </Tabs>
-    </main>
+    </div>
   )
 }

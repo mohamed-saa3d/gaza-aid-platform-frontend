@@ -5,7 +5,7 @@ import { DonationFlow } from "@/components/donate/donation-flow"
 
 export default function DonatePage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumb label="donate" />
 
       <div className="mb-10 text-center">
@@ -16,6 +16,6 @@ export default function DonatePage() {
       </div>
 
       <DonationFlow />
-    </main>
+    </div>
   )
 }
