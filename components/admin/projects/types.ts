@@ -45,6 +45,7 @@ export interface Project {
   description?: string
   createdAt?: string
   updatedAt?: string
+  completedAt?: string | null
   progressPercentage?: number
   // Legacy/lowercase aliases kept for backward compatibility with older payloads.
   slug?: string

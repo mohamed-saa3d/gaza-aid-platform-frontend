@@ -1,4 +1,4 @@
-import Image from "next/image"
+import Image from "@/components/content-image"
 import Link from "next/link"
 import { CalendarDays } from "lucide-react"
 import { Badge } from "@/components/ui/badge"

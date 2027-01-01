@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { AxiosError } from "axios"
-import Image from "next/image"
+import Image from "@/components/content-image"
 import {
   Plus,
   Search,

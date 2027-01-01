@@ -9,10 +9,10 @@ export function AboutHero() {
   return (
     <section className="relative flex h-[420px] items-end justify-center overflow-hidden sm:h-[480px]">
       <Image
-        src="/images/about-hero.png"
+        src="/images/about-hero.webp"
         alt={t.about.heroImageAlt}
         fill
-        priority
+        preload
         className="object-cover"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" aria-hidden="true" />

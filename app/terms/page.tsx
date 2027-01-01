@@ -16,7 +16,7 @@ export default function TermsPage() {
   ]
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12 md:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-12 md:px-6 lg:px-8">
       <div className="rounded-3xl border-border bg-card p-6 shadow-sm md:p-8">
         <div className="mb-8 space-y-3">
           <p className="text-sm font-medium text-primary">{t.termsPage.badge}</p>
@@ -45,6 +45,6 @@ export default function TermsPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

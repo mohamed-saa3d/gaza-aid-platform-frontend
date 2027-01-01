@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
+import Image from "@/components/content-image"
 import Link from "next/link"
 import { Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -36,7 +36,7 @@ export function FeaturedProjectCarousel({ projects }: { projects: Project[] }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
       <div className="relative aspect-[16/9] w-full">
-        <Image src={image} alt={title} fill className="object-cover" priority />
+        <Image src={image} alt={title} fill className="object-cover" sizes="(min-width: 1024px) 864px, 100vw" />
       </div>
 
       <div className="flex flex-col gap-4 p-6">

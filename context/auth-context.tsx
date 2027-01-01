@@ -65,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Keep the app in a logged-out state even if the backend logout call fails.
     } finally {
       clearClientSession(scope)
+      setIsLoading(false)
     }
   }, [clearClientSession])
 
@@ -79,11 +80,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback((newUser: UserProfile, requestedScope?: AuthScope) => {
     const scope = requestedScope || (newUser.role === 'ADMIN' ? 'admin' : 'user')
+    requestIdRef.current += 1
+    setIsLoading(false)
     setSessions((current) => ({ ...current, [scope]: newUser }))
   }, [])
 
   const refreshProfile = useCallback(async () => {
     if (typeof window === "undefined") return
+    const requestId = ++requestIdRef.current
     const path = window.location.pathname
     const isPublicPage = publicAuthPages.some((item) => path === item || path.startsWith(`${item}/`))
     const isProtectedRoute = path.startsWith("/admin") || path.startsWith("/profile")
@@ -99,7 +103,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     setIsLoading(true)
-    const requestId = ++requestIdRef.current
     const scope = getPathScope(path)
     const profileEndpoint = getProfileEndpoint(scope)
 
@@ -108,7 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (requestId !== requestIdRef.current) return
       const profile = res.data.data || res.data.user || (res.data as unknown as UserProfile)
 
-      if (profile && profile.role) {
+      if (profile?.role === (scope === 'admin' ? 'ADMIN' : 'DONOR')) {
         setSessions((current) => ({ ...current, [scope]: profile }))
       } else {
         clearClientSession(scope)

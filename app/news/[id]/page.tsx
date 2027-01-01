@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import Image from "@/components/content-image"
 import { CalendarDays, Loader2, AlertCircle, Newspaper, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,18 +38,18 @@ export default function NewsDetailPage({ params }: { params: Promise<{ id: strin
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-center gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">{t.newsDetail.loading}</p>
         </div>
-      </main>
+      </div>
     )
   }
 
   if (error || !news) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center">
           <AlertCircle className="size-10 text-destructive" />
           <h1 className="font-heading text-xl font-bold text-foreground">{t.newsDetail.notFoundTitle}</h1>
@@ -58,7 +58,7 @@ export default function NewsDetailPage({ params }: { params: Promise<{ id: strin
             <Link href="/news">{t.newsDetail.backToNews}</Link>
           </Button>
         </div>
-      </main>
+      </div>
     )
   }
 
@@ -67,7 +67,7 @@ export default function NewsDetailPage({ params }: { params: Promise<{ id: strin
   const image = news.imageUrl || "/placeholder.svg"
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Breadcrumbs — localized via the shared client Breadcrumb component */}
       <BreadcrumbWithDetail sectionLabel="news" sectionHref="/news" detail={title} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground" />
 
@@ -135,6 +135,6 @@ export default function NewsDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </CardContent>
       </Card>
-    </main>
+    </div>
   )
 }

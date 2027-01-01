@@ -78,7 +78,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/50">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 role="status" aria-label="جارٍ تحميل لوحة الإدارة" className="h-8 w-8 animate-spin text-primary" />
       </div>
     )
   }
@@ -167,7 +167,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main content */}
-      <div className='lg:ms-72'>
+      <div className='min-w-0 lg:ms-72'>
         <header className='sticky top-0 z-10 flex h-18 items-center justify-between gap-3 border-b bg-card ps-4 pe-18 lg:px-8'>
           <div className='flex min-w-0 items-center gap-3'>
             <Avatar className='size-10'>
@@ -189,7 +189,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </header>
-        <main className='mx-auto max-w-7xl p-4 md:p-8'>{children}</main>
+        <div className='mx-auto max-w-7xl p-4 md:p-8'>{children}</div>
       </div>
     </div>
   )

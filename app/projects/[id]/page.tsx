@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import Image from "@/components/content-image"
 import { Sprout, Loader2, AlertCircle, Share2, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -61,18 +61,18 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-center gap-3">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">{t.projectDetail.loading}</p>
         </div>
-      </main>
+      </div>
     )
   }
 
   if (error || !project) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-destructive/20 bg-destructive/5 p-12 text-center">
           <AlertCircle className="size-10 text-destructive" />
           <h1 className="font-heading text-xl font-bold text-foreground">{t.projectDetail.notFoundTitle}</h1>
@@ -81,7 +81,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             <Link href="/projects">{t.projectDetail.backToList}</Link>
           </Button>
         </div>
-      </main>
+      </div>
     )
   }
 
@@ -100,7 +100,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const remaining = Math.max(target - collected, 0)
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Breadcrumb Navigation — localized via the shared client Breadcrumb component */}
       <BreadcrumbWithDetail sectionLabel="projects" sectionHref="/projects" detail={title} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground" />
 
@@ -188,6 +188,6 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
           </Card>
         </div>
       </div>
-    </main>
+    </div>
   )
 }

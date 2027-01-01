@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { QuickDonateWidget } from "@/components/home/quick-donate-widget"
 import { useLocale } from "@/components/locale-provider"
 
-export function HeroSection() {
+import type { Category } from "@/components/admin/categories/types"
+
+export function HeroSection({ initial }: { initial?: Category[] }) {
   const { t } = useLocale()
 
   return (
@@ -16,6 +18,7 @@ export function HeroSection() {
         <div className="relative isolate flex min-h-[360px] min-w-0 flex-col items-start justify-between gap-20 overflow-hidden rounded-3xl bg-[#082c20] p-5 sm:min-h-[440px] sm:p-8 lg:col-start-2 lg:row-start-1 lg:min-h-[560px] lg:self-stretch lg:rounded-none lg:p-10">
           <Image
             src="/images/hero-child.webp"
+            sizes="(min-width: 1280px) 796px, (min-width: 1024px) calc(100vw - 484px), 100vw"
             alt={t.hero.imageAlt}
             fill
             preload
@@ -55,7 +58,7 @@ export function HeroSection() {
           </div>
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:py-6">
-          <QuickDonateWidget />
+          <QuickDonateWidget initial={initial} />
         </div>
       </div>
     </section>
