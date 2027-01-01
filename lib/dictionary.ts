@@ -107,7 +107,7 @@ const ar = {
     starLabel: "تقييم {value} من 5",
   },
   home: {
-    otherCategories: "فئات مشاريع أخرى",
+    otherCategories: "المشاريع الأخرى",
     platformRating: "تقييم المنصة",
     totalUsers: "إجمالي المستخدمين",
     browseProjects: "تصفح المشاريع",
@@ -727,7 +727,7 @@ const en: LocaleDictionary = {
     starLabel: "Rate {value} out of 5",
   },
   home: {
-    otherCategories: "Other Project Categories",
+    otherCategories: "Other projects",
     platformRating: "Platform Rating",
     totalUsers: "Total users",
     browseProjects: "Browse projects",

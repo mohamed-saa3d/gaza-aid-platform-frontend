@@ -6,7 +6,7 @@ import { AboutCta } from "@/components/about/about-cta"
 
 export default function AboutPage() {
   return (
-    <main>
+    <div>
       <AboutHero />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <Breadcrumb label="about" />
@@ -16,6 +16,6 @@ export default function AboutPage() {
       <WartimeMission />
 
       <AboutCta />
-    </main>
+    </div>
   )
 }

@@ -50,7 +50,7 @@ export function PlatformRatingCard() {
 
   useEffect(() => {
     loadAggregate()
-  }, [loadAggregate, locale])
+  }, [loadAggregate])
 
   const handleSubmit = async () => {
     if (!selected) {

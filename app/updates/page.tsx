@@ -7,33 +7,44 @@ import { Button } from "@/components/ui/button"
 import { Breadcrumb } from "@/components/breadcrumb"
 import { useLocale } from "@/components/locale-provider"
 import { CompletionRateCard } from "@/components/updates/completion-rate-card"
-import { ProgressOverTimeChart } from "@/components/updates/progress-over-time-chart"
+import dynamic from "next/dynamic"
 import { CompletedUpdateCard } from "@/components/updates/completed-update-card"
 import { getPublicProjects } from "@/lib/api/public"
 import type { Project } from "@/components/admin/projects/types"
+
+const ProgressOverTimeChart = dynamic(
+  () => import("@/components/updates/progress-over-time-chart").then(m => m.ProgressOverTimeChart),
+  { loading: () => <div aria-busy="true" className="min-h-80 animate-pulse bg-muted rounded-xl" /> }
+)
 
 export default function UpdatesPage() {
   const { locale, t } = useLocale()
   const [completedProjects, setCompletedProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
 
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   useEffect(() => {
+    let active = true
+    setLoading(true)
+    setFailed(false)
     async function fetchCompleted() {
       try {
         const res = await getPublicProjects({ status: "COMPLETED" })
         const data = Array.isArray(res?.data) ? res.data : []
-        setCompletedProjects(data)
-      } catch (err) {
-        console.error("Failed to load completed projects", err)
+        if (active) setCompletedProjects(data)
+      } catch {
+        if (active) setFailed(true)
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
     fetchCompleted()
-  }, [locale])
+    return () => { active = false }
+  }, [locale, attempt])
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumb label="updates" />
 
       <div className="mb-10 text-center">
@@ -67,7 +78,12 @@ export default function UpdatesPage() {
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="animate-spin text-primary size-8" />
+          <Loader2 role="status" aria-label={t.common.loading} className="animate-spin text-primary size-8" />
+        </div>
+      ) : failed ? (
+        <div role="alert" className="flex items-center justify-center gap-3">
+          {t.common.error}
+          <Button onClick={() => retry(n => n + 1)}>{t.common.retry}</Button>
         </div>
       ) : completedProjects.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -84,6 +100,6 @@ export default function UpdatesPage() {
           </p>
         </div>
       )}
-    </main>
+    </div>
   )
 }

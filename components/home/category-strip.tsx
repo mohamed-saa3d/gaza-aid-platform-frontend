@@ -8,15 +8,25 @@ import { useLocale } from "@/components/locale-provider"
 import { resolveCategoryIcon } from "@/lib/category-icons"
 import type { Category } from "@/components/admin/categories/types"
 
-/** How many categories the Home strip shows before collapsing the rest. */
+/** Number of category shortcuts before the all-projects link. */
 const PRIMARY_CATEGORY_COUNT = 6
 
-export function CategoryStrip() {
+export function CategoryStrip({ initial }: { initial?: Category[] }) {
   const { locale, t } = useLocale()
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
+  const [categories, setCategories] = useState<Category[]>(initial ?? [])
+  const [loading, setLoading] = useState(!initial)
 
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   useEffect(() => {
+    if (locale === "ar" && initial && !attempt) {
+      setCategories(initial)
+      setFailed(false)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setFailed(false)
     let cancelled = false
 
     // Uses the full category listing (not `/projects/categories`), because the
@@ -27,7 +37,7 @@ export function CategoryStrip() {
       .then((res) => {
         if (!cancelled) setCategories(Array.isArray(res?.data) ? res.data : [])
       })
-      .catch((err) => console.error("Failed to load categories", err))
+      .catch(() => { if (!cancelled) setFailed(true) })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
@@ -35,62 +45,53 @@ export function CategoryStrip() {
     return () => {
       cancelled = true
     }
-  }, [locale])
+  }, [initial, locale, attempt])
 
   if (loading) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
         <div className="flex justify-center">
-          <Loader2 className="animate-spin text-primary size-6" />
+          <Loader2 role="status" aria-label={t.common.loading} className="animate-spin text-primary size-6" />
         </div>
       </section>
     )
   }
 
-  if (categories.length === 0) {
-    return null
-  }
+  if (failed) return (
+    <div role="alert" className="py-6 text-center">
+      {t.common.error}
+      <button type="button" className="ms-3 min-h-11 underline" onClick={() => retry(n => n + 1)}>{t.common.retry}</button>
+    </div>
+  )
 
-  // The Home strip deliberately shows a bounded set instead of every category in
-  // the database. Everything beyond the first six is reachable through a single
-  // "Other Project Categories" entry that opens the full project filter list.
+  // Keep the six configured shortcuts and always offer an unfiltered route.
   const primary = categories.slice(0, PRIMARY_CATEGORY_COUNT)
-  const hasOverflow = categories.length > PRIMARY_CATEGORY_COUNT
+  const links = [
+    ...primary.map(category => ({
+      href: `/projects?category=${encodeURIComponent(category.id)}`,
+      label: category.name || category.nameAr || category.nameEn,
+      Icon: resolveCategoryIcon(category.icon),
+    })),
+    { href: "/projects", label: t.home.otherCategories, Icon: LayoutGrid },
+  ]
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 md:px-8">
-      <div className="flex flex-wrap justify-center gap-4">
-        {primary.map((category) => {
-          const Icon = resolveCategoryIcon(category.icon)
-          const label = category.name || category.nameAr || category.nameEn
-
-          return (
-            <Link
-              key={category.id}
-              href={`/projects?category=${category.id}`}
-              className="group flex flex-col items-center gap-3 rounded-2xl p-3 text-center transition-colors hover:bg-secondary w-[100px]"
-            >
-              <span className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                <Icon className="size-6" />
-              </span>
-              <span className="text-xs font-medium text-foreground/80 sm:text-sm">{label}</span>
-            </Link>
-          )
-        })}
-
-        {hasOverflow && (
+      <div className="flex flex-wrap justify-center gap-x-2 gap-y-5 sm:gap-x-6 lg:justify-evenly lg:gap-x-0 xl:justify-between">
+        {links.map(({ href, label, Icon }) => (
           <Link
-            href="/projects"
-            className="group flex flex-col items-center gap-3 rounded-2xl p-3 text-center transition-colors hover:bg-secondary w-[100px]"
+            key={href}
+            href={href}
+            className="group flex w-[calc(25%_-_6px)] min-w-18 flex-col items-center gap-3 rounded-2xl py-3 text-center transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:w-28 lg:w-[120px] only:mx-auto"
           >
             <span className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-              <LayoutGrid className="size-6" />
+              <Icon aria-hidden="true" className="size-6" />
             </span>
-            <span className="text-xs font-medium text-foreground/80 sm:text-sm">
-              {t.home.otherCategories}
+            <span className="max-w-full text-xs font-medium text-foreground/80 [overflow-wrap:anywhere] sm:text-sm">
+              {label}
             </span>
           </Link>
-        )}
+        ))}
       </div>
     </section>
   )

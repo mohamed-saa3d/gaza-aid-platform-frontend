@@ -4,13 +4,18 @@ import { StatsBand } from "@/components/home/stats-band"
 import { LifeSavingProjects } from "@/components/home/life-saving-projects"
 import { WhyChooseUs } from "@/components/home/why-choose-us"
 
-export default function HomePage() {
+import { loadHomeLists } from "@/lib/home-data"
+
+export const revalidate = 60
+
+export default async function HomePage() {
+  const [categories, projects] = await loadHomeLists()
   return (
     <>
-      <HeroSection />
-      <CategoryStrip />
+      <HeroSection initial={categories} />
+      <CategoryStrip initial={categories} />
       <StatsBand />
-      <LifeSavingProjects />
+      <LifeSavingProjects initial={projects} />
       <WhyChooseUs />
     </>
   )

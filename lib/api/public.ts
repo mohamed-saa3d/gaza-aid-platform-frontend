@@ -5,7 +5,7 @@
  * public GET requests never trigger an admin-scoped token refresh
  * on 401.  The backend endpoints below are all public (no requireAdmin).
  */
-import http from "@/lib/http"
+import http, { getActiveLocale } from "@/lib/http"
 import type { FAQ, FAQListResponse } from "@/components/admin/faqs/types"
 import type { LiveStream, LiveStreamListResponse } from "@/components/admin/livestreams/types"
 import type { Project, ProjectCategory, ProjectsListResponse } from "@/components/admin/projects/types"
@@ -13,13 +13,19 @@ import type { News, NewsListResponse } from "@/components/admin/news/types"
 import type { Category, CategoryListResponse } from "@/components/admin/categories/types"
 import type { ApiResponse } from "@/lib/http"
 
+function publicGet<T>(url: string, options: { params?: object } = {}) {
+  const proxy = process.env.NEXT_PUBLIC_PROXY_LISTS === "1" &&
+    ["/categories", "/projects", "/projects/stats", "/settings"].includes(url)
+  return http.get<T>(url, { ...options, ...(proxy ? { baseURL: "/api/v1" } : {}), skipRefresh: true })
+}
+
 // ── FAQ ────────────────────────────────────────────────────────────
 
 export async function getPublicFaqs(params?: {
   page?: number
   limit?: number
 }): Promise<FAQListResponse> {
-  const response = await http.get<FAQListResponse>("/faqs", { params })
+  const response = await publicGet<FAQListResponse>("/faqs", { params })
   return response.data
 }
 
@@ -29,7 +35,7 @@ export async function getPublicLiveStreams(params?: {
   page?: number
   limit?: number
 }): Promise<LiveStreamListResponse> {
-  const response = await http.get<LiveStreamListResponse>("/live-streams", { params })
+  const response = await publicGet<LiveStreamListResponse>("/live-streams", { params })
   return response.data
 }
 
@@ -46,18 +52,18 @@ export async function getPublicProjects(params?: {
    */
   categoryId?: string
 }): Promise<ProjectsListResponse> {
-  const response = await http.get<ProjectsListResponse>("/projects", { params })
+  const response = await publicGet<ProjectsListResponse>("/projects", { params })
   return response.data
 }
 
 /** Categories that still own live projects — powers the public filter bar. */
 export async function getPublicProjectCategories(): Promise<ApiResponse<ProjectCategory[]>> {
-  const response = await http.get<ApiResponse<ProjectCategory[]>>("/projects/categories")
+  const response = await publicGet<ApiResponse<ProjectCategory[]>>("/projects/categories")
   return response.data
 }
 
 export async function getPublicProjectById(id: string): Promise<ApiResponse<Project>> {
-  const response = await http.get<ApiResponse<Project>>(`/projects/${id}`)
+  const response = await publicGet<ApiResponse<Project>>(`/projects/${id}`)
   return response.data
 }
 
@@ -67,24 +73,32 @@ export async function getPublicNews(params?: {
   page?: number
   limit?: number
 }): Promise<NewsListResponse> {
-  const response = await http.get<NewsListResponse>("/news", { params })
+  const response = await publicGet<NewsListResponse>("/news", { params })
   return response.data
 }
 
 export async function getPublicNewsById(id: string): Promise<ApiResponse<News>> {
-  const response = await http.get<ApiResponse<News>>(`/news/${id}`)
+  const response = await publicGet<ApiResponse<News>>(`/news/${id}`)
   return response.data
 }
 
 // ── Categories ─────────────────────────────────────────────────────
 
-export async function getPublicCategories(params?: {
+const pendingCategories = new Map<string, Promise<CategoryListResponse>>()
+
+export function getPublicCategories(params?: {
   page?: number
   limit?: number
   search?: string
 }): Promise<CategoryListResponse> {
-  const response = await http.get<CategoryListResponse>("/categories", { params })
-  return response.data
+  const fetchList = () => publicGet<CategoryListResponse>("/categories", { params }).then(r => r.data)
+  if (typeof window === "undefined") return fetchList()
+  const key = JSON.stringify([getActiveLocale(), params?.page, params?.limit, params?.search])
+  const pending = pendingCategories.get(key)
+  if (pending) return pending
+  const request = fetchList().finally(() => pendingCategories.delete(key))
+  pendingCategories.set(key, request)
+  return request
 }
 
 // ── Project Stats ──────────────────────────────────────────────────
@@ -96,7 +110,7 @@ export interface ProjectStats {
 }
 
 export async function getPublicProjectStats(): Promise<ApiResponse<ProjectStats>> {
-  const response = await http.get<ApiResponse<ProjectStats>>("/projects/stats")
+  const response = await publicGet<ApiResponse<ProjectStats>>("/projects/stats")
   return response.data
 }
 
@@ -118,7 +132,7 @@ export interface ProjectHistoryPoint {
 export async function getPublicProjectHistory(
   months = 12
 ): Promise<ApiResponse<ProjectHistoryPoint[]>> {
-  const response = await http.get<ApiResponse<ProjectHistoryPoint[]>>("/projects/history", {
+  const response = await publicGet<ApiResponse<ProjectHistoryPoint[]>>("/projects/history", {
     params: { months },
   })
   return response.data
@@ -138,9 +152,17 @@ export interface PlatformSettings {
   updatedAt: string
 }
 
-export async function getPublicSettings(): Promise<ApiResponse<PlatformSettings>> {
-  const response = await http.get<ApiResponse<PlatformSettings>>("/settings")
-  return response.data
+const pendingSettings = new Map<string, Promise<ApiResponse<PlatformSettings>>>()
+
+export function getPublicSettings(): Promise<ApiResponse<PlatformSettings>> {
+  const read = () => publicGet<ApiResponse<PlatformSettings>>("/settings").then(r => r.data)
+  if (typeof window === "undefined") return read()
+  const key = getActiveLocale()
+  const pending = pendingSettings.get(key)
+  if (pending) return pending
+  const request = read().finally(() => pendingSettings.delete(key))
+  pendingSettings.set(key, request)
+  return request
 }
 
 // ── Platform Ratings ───────────────────────────────────────────────
@@ -162,7 +184,7 @@ export interface PlatformRatingAggregate {
  * browser attaches automatically (`withCredentials: true` on the shared client).
  */
 export async function getPublicRatingAggregate(): Promise<ApiResponse<PlatformRatingAggregate>> {
-  const response = await http.get<ApiResponse<PlatformRatingAggregate>>("/ratings/stats")
+  const response = await publicGet<ApiResponse<PlatformRatingAggregate>>("/ratings/stats")
   return response.data
 }
 

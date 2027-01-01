@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import Image from "@/components/content-image"
 import { useState } from "react"
 import { Check, Copy, LinkIcon, Phone, User } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
