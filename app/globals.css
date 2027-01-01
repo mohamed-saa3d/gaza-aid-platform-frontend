@@ -6,8 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-body);
-  --font-heading: var(--font-heading);
+  --font-sans: var(--noto-sans-ar), var(--noto-sans-latin), sans-serif;
+  --font-heading: var(--noto-kufi-ar), var(--noto-kufi-latin), sans-serif;
 }
 
 @theme inline {

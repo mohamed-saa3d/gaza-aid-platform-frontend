@@ -1,22 +1,38 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Noto_Kufi_Arabic, Noto_Sans_Arabic } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { LocaleProvider } from '@/components/locale-provider'
 import { AuthProvider } from '@/context/auth-context'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 
-const notoKufiArabic = Noto_Kufi_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-heading',
+// Pin the original Google Fonts variable subsets so releases never depend
+// on the format of Google's stylesheet URLs. License in public/fonts/OFL.txt.
+const notoKufiArabic = localFont({
+  src: './fonts/noto-kufi-arabic.woff2',
+  weight: '500 800',
+  variable: '--noto-kufi-ar',
+  adjustFontFallback: false,
 })
 
-const notoSansArabic = Noto_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-body',
+const notoKufiLatin = localFont({
+  src: './fonts/noto-kufi-latin.woff2',
+  weight: '500 800',
+  variable: '--noto-kufi-latin',
+})
+
+const notoSansArabic = localFont({
+  src: './fonts/noto-sans-arabic.woff2',
+  weight: '400 700',
+  variable: '--noto-sans-ar',
+  adjustFontFallback: false,
+})
+
+const notoSansLatin = localFont({
+  src: './fonts/noto-sans-latin.woff2',
+  weight: '400 700',
+  variable: '--noto-sans-latin',
 })
 
 export const metadata: Metadata = {
@@ -46,7 +62,7 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`bg-background ${notoKufiArabic.variable} ${notoSansArabic.variable}`}
+      className={`bg-background ${notoKufiArabic.variable} ${notoKufiLatin.variable} ${notoSansArabic.variable} ${notoSansLatin.variable}`}
     >
       <body className="min-h-screen font-sans antialiased">
         <LocaleProvider>
